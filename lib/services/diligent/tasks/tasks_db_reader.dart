@@ -16,7 +16,7 @@
 
 import 'dart:async';
 
-import 'package:sqlite_async/sqlite3.dart';
+import 'package:sqlite3/common.dart';
 import 'package:sqlite_async/sqlite_async.dart';
 
 import 'persisted_task.dart';

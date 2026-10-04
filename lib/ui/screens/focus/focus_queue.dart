@@ -115,7 +115,7 @@ class FocusQueue extends StatelessWidget {
             );
           },
           itemCount: queue.length,
-          onReorder: onReorderQueue,
+          onReorderItem: onReorderQueue,
         );
       },
     );
