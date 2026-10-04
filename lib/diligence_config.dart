@@ -20,7 +20,7 @@ import 'package:meta/meta.dart';
 import 'services/logger/logger.dart';
 
 @immutable
-class DiligenceConfig with EquatableMixin {
+class DiligenceConfig with Equatable {
   final DateTime? today;
   final String dbPath;
   final LogLevel logLevel;

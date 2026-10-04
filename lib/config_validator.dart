@@ -29,7 +29,7 @@ class _ConfigValidator implements ConfigValidator {
   }
 }
 
-class ConfigValidatorResult with EquatableMixin {
+class ConfigValidatorResult with Equatable {
   final bool success;
   final String message;
 

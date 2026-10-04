@@ -68,7 +68,7 @@ class TaskTree extends StatelessWidget {
         );
       },
       itemCount: taskNodes.length,
-      onReorder: onReorder,
+      onReorderItem: onReorder,
     );
   }
 }

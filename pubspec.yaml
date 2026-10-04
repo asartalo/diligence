@@ -48,11 +48,14 @@ dependencies:
   path_provider: ^2.1.2
   provider: ^6.1.1
   pub_semver: ^2.1.4
-  sqlite3_flutter_libs: ^0.5.18
-  sqlite_async: ^0.11.4
+  sqlite_async: ^0.14.5
+  sqlite3: ^3.7.0
   uuid: ^4.3.3
   yaml: ^3.1.2
   yaml_edit: ^2.2.1
+  hooks: ^2.2.0
+  code_assets: ^2.1.0
+  native_toolchain_c: ^0.19.5
 
 dev_dependencies:
   analyzer: ^7.3.0
@@ -106,3 +109,8 @@ flutter:
         - asset: fonts/Roboto-ThinItalic.ttf
           weight: 100
           style: italic
+
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3

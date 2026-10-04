@@ -13,6 +13,14 @@ analyzer:
   errors:
     always_use_package_imports: ignore
     require_trailing_commas: ignore
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - windows/**
+    - linux/**
+    - macos/**
+    - web/**
 
 dart_code_metrics:
   metrics:
