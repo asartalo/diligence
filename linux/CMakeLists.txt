@@ -7,7 +7,11 @@ project(runner LANGUAGES CXX)
 set(BINARY_NAME "diligence")
 # The unique GTK application identifier for this application. See:
 # https://wiki.gnome.org/HowDoI/ChooseApplicationID
-set(APPLICATION_ID "com.example.diligence")
+IF(DEFINED ENV{DILIGENCE_APP_ID_PREFIX})
+  set(APPLICATION_ID "com.brainchildprojects.diligence-$ENV{DILIGENCE_APP_ID_PREFIX}")
+ELSE()
+  set(APPLICATION_ID "com.brainchildprojects.diligence")
+ENDIF()
 
 # Explicitly opt in to modern CMake behaviors to avoid warnings with recent
 # versions of CMake.
