@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU General Public License along with
 // this program. If not, see <https://www.gnu.org/licenses/>.
 
+import 'package:diligence/diligence_container.dart';
 import 'package:diligence/services/diligent/tasks/tasks.dart';
 import 'package:diligence/ui/components/keys.dart';
 import 'package:flutter/foundation.dart';
@@ -130,6 +131,7 @@ class Dtest extends DtestBase {
     Duration? startPause,
     Duration? endPause,
   }) async {
+    await tester.pumpAndSettle();
     final TestGesture gesture = await tester.startGesture(start);
     // Long press first
     await tester.pump(kLongPressTimeout + kPressTimeout);
@@ -146,7 +148,6 @@ class Dtest extends DtestBase {
           .round()
           .toInt();
 
-      await tester.pump(kLongPressTimeout + kPressTimeout);
       for (int nthFrame = 1; nthFrame <= frames; nthFrame++) {
         final offsetAtNthFrame = start + (end - start) * (nthFrame / frames);
         await gesture.moveTo(offsetAtNthFrame);
@@ -158,7 +159,7 @@ class Dtest extends DtestBase {
       }
     } else {
       await gesture.moveTo(end);
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
     }
 
     if (endPause is Duration) {
@@ -184,9 +185,14 @@ void testApp(
     (widgetTester) async {
       final container = await app.main();
       await widgetTester.pumpAndSettle();
-      final result = await callback(Dtest(widgetTester, container: container));
-
-      return result;
+      try {
+        await callback(Dtest(widgetTester, container: container));
+      } finally {
+        final db = container.di.db;
+        await db.execute('PRAGMA wal_checkpoint(TRUNCATE);');
+        await db.close();
+        await DiligenceContainer.deleteDb(container.di.dbPath);
+      }
     },
     tags: tags,
     skip: skip,

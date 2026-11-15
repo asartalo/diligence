@@ -89,10 +89,6 @@ class DiligenceContainer {
     );
     containerLogger.info('Database path: ${config.dbPath}');
 
-    if (test) {
-      await deleteDb(pathToDb);
-    }
-
     final container = DiligenceContainer(
       config: config,
       diligent: di.diligent,
@@ -171,9 +167,11 @@ class DiligenceContainer {
   }
 
   static Future<void> deleteDb(String path) async {
-    final file = File(path);
-    if (await file.exists()) {
-      await file.delete();
+    for (final suffix in ['', '-wal', '-shm']) {
+      final file = File('$path$suffix');
+      if (await file.exists()) {
+        await file.delete();
+      }
     }
   }
 }
