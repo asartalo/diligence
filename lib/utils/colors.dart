@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License along with
 // this program. If not, see <https://www.gnu.org/licenses/>.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 MaterialColor createMaterialColorFromRgb(int red, int green, int blue) {
   return createMaterialColor(Color.fromRGBO(red, green, blue, 1));

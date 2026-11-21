@@ -16,7 +16,7 @@
 
 import 'package:diligence/diligence_app.dart';
 import 'package:diligence/diligence_container.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl_standalone.dart'
     if (dart.library.html) 'package:intl/intl_browser.dart';
 

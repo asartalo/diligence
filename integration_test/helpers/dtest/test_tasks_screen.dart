@@ -21,7 +21,7 @@ import 'package:diligence/ui/screens/tasks/keys.dart' as keys;
 import 'package:diligence/ui/components/keys.dart' as compkeys;
 import 'package:diligence/ui/screens/tasks/task_item.dart';
 import 'package:diligence/utils/i18n.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'test_screen.dart';

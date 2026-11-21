@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../components/reveal_on_hover.dart';
 import 'breadcrumb.dart';

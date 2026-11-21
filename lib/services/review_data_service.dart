@@ -16,7 +16,7 @@
 
 import 'package:collection/collection.dart';
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 part 'review_data_service/breakdown_item.dart';
 part 'review_data_service/summary_breakdown.dart';
