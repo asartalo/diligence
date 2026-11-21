@@ -184,25 +184,30 @@ class _TasksScreenState extends State<TasksScreen> {
   }
 
   Future<void> _handleReorder(int oldIndex, int newIndex) async {
-    int position = newIndex;
     late int? parentId;
-    late TaskNode referenceNode;
-    if (newIndex > _taskNodes.length - 1) {
-      referenceNode = _taskNodes[newIndex - 1];
-      position = referenceNode.position + 1;
-      parentId = referenceNode.task.parentId;
-    } else {
-      referenceNode = _taskNodes[newIndex];
-      position = referenceNode.position;
-      parentId = referenceNode.task.parentId;
+    late int position;
+    var referenceNode = _taskNodes[newIndex];
+    final taskNode = _taskNodes[oldIndex];
+    position = referenceNode.position;
+    parentId = referenceNode.task.parentId;
+
+    // Getting the reference node becomes trickier going down when the parent is
+    // different. Basically we have to account that the reference node is probably
+    // higher than where we actually want our position to be.
+    if (parentId != taskNode.task.parentId && oldIndex < newIndex) {
+      position += 1;
+      if (newIndex < _taskNodes.length - 1) {
+        final ahead = _taskNodes[newIndex + 1];
+        if (referenceNode.level < ahead.level) {
+          parentId = ahead.task.parentId;
+        }
+        position = ahead.position;
+      }
     }
-    final taskNode = _taskNodes.removeAt(oldIndex);
+    _taskNodes.removeAt(oldIndex);
     setState(() {
       // Let's move the element inline so we don't see a flicker
-      _taskNodes.insert(
-        max(0, oldIndex > newIndex ? newIndex : newIndex - 1),
-        taskNode,
-      );
+      _taskNodes.insert(max(0, newIndex), taskNode);
     });
 
     if (parentId != null) {

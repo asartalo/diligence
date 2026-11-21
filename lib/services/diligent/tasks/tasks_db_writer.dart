@@ -371,7 +371,7 @@ class TasksDbWriter {
     WHERE parentId = ? AND position >= ?
     ''';
 
-  static const _addhildToParentQuery = '''
+  static const _addchildToParentQuery = '''
     UPDATE tasks
     SET parentId = ?, position = ?
     WHERE id = ?
@@ -384,7 +384,7 @@ class TasksDbWriter {
     TasksDbWriterResult result,
   ) async {
     await _tx.execute(_adjustAfterSiblingsDownQuery, [parent.id, position]);
-    await _tx.execute(_addhildToParentQuery, [parent.id, position, task.id]);
+    await _tx.execute(_addchildToParentQuery, [parent.id, position, task.id]);
 
     await _toggleLineage(parent, startAtTask: true, result: result);
     await _reorderChildren(task.parentId);

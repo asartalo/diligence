@@ -22,7 +22,7 @@ Future<void> main() async {
   integrationTest('Tasks Reordering', () {
     testApp('Moving task down in order', (dtest) async {
       final ts = await dtest.navigateToTasksScreen();
-      await ts.moveTask('Work', to: 'Projects', overshoot: Offset.zero);
+      await ts.moveTask('Work', to: 'Projects');
       ts.expectTaskLayout([
         'Life',
         'Projects',
@@ -152,8 +152,7 @@ Future<void> main() async {
         await ts.moveTask(
           '2 Life',
           to: 'Miscellaneous',
-          overshoot: const Offset(0, 20),
-          endPause: const Duration(milliseconds: 300),
+          overshoot: Offset(0, 20), // Allow the drag to overshoot more
         );
         ts.expectTaskLayout([
           'Life',

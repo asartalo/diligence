@@ -142,8 +142,8 @@ class FocusQueueManager extends TaskDb {
       );
       await tx.executeBatch(
         '''
-          INSERT INTO focusQueue (taskId, position) VALUES (?, ?)
-          ''',
+        INSERT INTO focusQueue (taskId, position) VALUES (?, ?)
+        ''',
         toAdd.indexed.map((item) {
           final (index, taskId) = item;
 
@@ -198,31 +198,39 @@ class FocusQueueManager extends TaskDb {
       ''');
   }
 
-  // TODO: Is there a better way to do this?
   Future<void> reprioritizeInFocusQueue(Task task, int position) async {
     await db.writeTransaction((tx) async {
       final lengthResult = await tx.get(
         'SELECT count(taskId) as length FROM focusQueue',
       );
       final length = lengthResult['length'] as int;
-      final realPosition = length - position;
+      final desiredPosition = length - position - 1;
+
+      final currentPosition =
+          (await tx.get('SELECT position FROM focusQueue WHERE taskId = ?', [
+                task.id,
+              ]))['position']
+              as int;
       await tx.execute(
         '''
+        WITH vars AS (SELECT ? AS current, ? AS desired)
         UPDATE focusQueue
-        SET position = position + ?
-        WHERE position >= ?
+        SET position = (
+          CASE
+          WHEN position < vars.current AND position >= vars.desired
+            THEN position + 1
+          WHEN position > vars.current AND position <= vars.desired
+            THEN position - 1
+          WHEN position = vars.current THEN vars.desired
+          ELSE position
+          END
+        )
+        FROM vars
+        WHERE (vars.current < vars.desired AND position >= vars.current AND position <= vars.desired)
+           OR (vars.current > vars.desired AND position <= vars.current AND position >= vars.desired)
         ''',
-        [1, realPosition],
+        [currentPosition, desiredPosition],
       );
-      await tx.execute(
-        '''
-        UPDATE focusQueue
-        SET position = ?
-        WHERE taskId = ?
-        ''',
-        [realPosition, task.id],
-      );
-      await _normalizeFocusQueuePositions(tx);
     });
 
     _broadcastUpdate();

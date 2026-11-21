@@ -721,6 +721,26 @@ void main() {
       });
 
       test(
+        'a task can be reprioretized in the focus queue from above',
+        () async {
+          await focusItems(['B', 'C - leaf']);
+          final task = setupResult['B1 - leaf']!;
+          await diligent.reprioritizeInFocusQueue(task, 3);
+          expect(
+            taskNames(await diligent.focusQueue()),
+            equals([
+              'C - leaf',
+              'B2i - leaf',
+              'B2ii - leaf',
+              'B1 - leaf',
+              'B2iii - leaf',
+              'B3 - leaf',
+            ]),
+          );
+        },
+      );
+
+      test(
         'when tasks are added to a focused task, the children are added to the queue',
         () async {
           final parent = setupResult['A1i - leaf']!;

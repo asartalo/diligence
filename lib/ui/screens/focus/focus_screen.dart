@@ -173,10 +173,7 @@ class _FocusScreenState extends State<FocusScreen> {
   Future<void> _handleReorderQueue(int oldIndex, int newIndex) async {
     final task = _queue.removeAt(oldIndex);
     setState(() {
-      _queue.insert(
-        max(0, oldIndex > newIndex ? newIndex : newIndex - 1),
-        task,
-      );
+      _queue.insert(max(0, newIndex), task);
     });
     await diligent.reprioritizeInFocusQueue(task, newIndex);
   }
