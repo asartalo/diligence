@@ -152,20 +152,8 @@ class _FocusScreenState extends State<FocusScreen> {
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        const Text(
-          'You’re all caught up!',
-          style: TextStyle(
-            fontSize: 24.0,
-            // fontWeight: FontWeight.w300,
-          ),
-        ),
-        const Text(
-          'Or are you?',
-          style: TextStyle(
-            fontSize: 16.0,
-            // fontWeight: FontWeight.w300,
-          ),
-        ),
+        const Text('You’re all caught up!', style: TextStyle(fontSize: 24.0)),
+        const Text('Or are you?', style: TextStyle(fontSize: 16.0)),
       ],
     );
   }

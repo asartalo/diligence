@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU General Public License along with
 // this program. If not, see <https://www.gnu.org/licenses/>.
 
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../models/commands/commands.dart';
@@ -188,7 +189,7 @@ class _TaskDialogState extends State<TaskDialog> {
                 child: const Text('DELETE'),
                 onPressed: () {
                   if (task is PersistedTask) {
-                    Navigator.of(context).pop<Command>(
+                    context.pop<Command>(
                       DeleteTaskCommand(
                         task: task as PersistedTask,
                         at: clock.now(),
@@ -223,9 +224,7 @@ class _TaskDialogState extends State<TaskDialog> {
   }
 
   void _handleFocusTask() {
-    Navigator.of(
-      context,
-    ).pop<Command>(FocusTaskCommand(task: task, at: clock.now()));
+    context.pop<Command>(FocusTaskCommand(task: task, at: clock.now()));
   }
 
   void submit() {
@@ -242,6 +241,6 @@ class _TaskDialogState extends State<TaskDialog> {
     } else {
       command = NoOpCommand(at: clock.now());
     }
-    Navigator.of(context).pop<Command>(command);
+    context.pop<Command>(command);
   }
 }

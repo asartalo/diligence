@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU General Public License along with
 // this program. If not, see <https://www.gnu.org/licenses/>.
 
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -126,7 +127,7 @@ class _TaskItemState extends State<TaskItem> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _breadcrumbs(),
+            _breadcrumbs(context),
             Row(
               mainAxisAlignment: MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -160,7 +161,7 @@ class _TaskItemState extends State<TaskItem> {
     );
   }
 
-  Widget _breadcrumbs() {
+  Widget _breadcrumbs(BuildContext context) {
     if (showAncestry) {
       final leftSpace =
           _expandSpacerWidth +
@@ -171,16 +172,26 @@ class _TaskItemState extends State<TaskItem> {
           12.0;
       return Container(
         margin: EdgeInsets.fromLTRB(leftSpace, 8.0, 0.0, 0.0),
-        child: Breadcrumbs(crumbs: _breadcrumbElements()),
+        child: Breadcrumbs(crumbs: _breadcrumbElements(context)),
       );
     }
 
     return SizedBox(width: 0.0);
   }
 
-  List<Breadcrumb> _breadcrumbElements() {
+  List<Breadcrumb> _breadcrumbElements(BuildContext context) {
     return _ancestors
-        .map((ancestor) => Breadcrumb(ancestor.name, onPressed: () {}))
+        .map(
+          (ancestor) => Breadcrumb(
+            ancestor.name,
+            onPressed: () {
+              context.goNamed(
+                'task-detail',
+                pathParameters: {'taskId': ancestor.id.toString()},
+              );
+            },
+          ),
+        )
         .toList();
   }
 

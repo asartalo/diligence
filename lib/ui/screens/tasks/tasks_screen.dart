@@ -34,8 +34,13 @@ class TasksScreen extends StatefulWidget {
   final Diligent diligent;
   final DiligentCommander commander;
   final Clock clock;
-  TasksScreen({super.key, required this.diligent, required this.clock})
-    : commander = DiligentCommander(diligent);
+  final int? rootId;
+  TasksScreen({
+    super.key,
+    required this.diligent,
+    required this.clock,
+    this.rootId,
+  }) : commander = DiligentCommander(diligent);
 
   @override
   State<TasksScreen> createState() => _TasksScreenState();
@@ -68,7 +73,7 @@ class _TasksScreenState extends State<TasksScreen> {
   }
 
   Future<void> populateTasks() async {
-    final root = await diligent.findTask(1);
+    final root = await diligent.findTask(widget.rootId ?? 1);
     // TODO: Find a way to guarantee root task is always present.
     if (root == null) {
       throw Exception('Root task not found');

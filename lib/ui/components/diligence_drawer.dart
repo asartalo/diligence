@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU General Public License along with
 // this program. If not, see <https://www.gnu.org/licenses/>.
 
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../diligence_config.dart';
@@ -22,13 +23,13 @@ import 'keys.dart' as keys;
 
 List<AppLink> _getLinks(DiligenceConfig config) {
   return [
-    const AppLink('/', 'Home', keys.drawerLinkHome),
-    const AppLink('/tasks', 'Tasks', keys.drawerLinkTasks),
-    const AppLink('/focus', 'Focus', keys.drawerLinkFocus),
+    const AppLink('home', 'Home', keys.drawerLinkHome),
+    const AppLink('tasks', 'Tasks', keys.drawerLinkTasks),
+    const AppLink('focus', 'Focus', keys.drawerLinkFocus),
     if (config.showReviewPage) ...[
-      const AppLink('/review', 'Review Link', keys.drawerLinkReview),
+      const AppLink('review', 'Review Link', keys.drawerLinkReview),
     ],
-    const AppLink('/settings', 'Settings', keys.drawerLinkSettings),
+    const AppLink('settings', 'Settings', keys.drawerLinkSettings),
   ];
 }
 
@@ -49,7 +50,7 @@ class DiligenceDrawer extends StatelessWidget {
               key: link.key,
               title: Text(link.title),
               onTap: () {
-                Navigator.of(context).pushReplacementNamed(link.path);
+                context.goNamed(link.path);
               },
             ),
           ),

@@ -15,6 +15,7 @@
 // this program. If not, see <https://www.gnu.org/licenses/>.
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' as flloc;
 import 'package:provider/provider.dart';
@@ -66,10 +67,9 @@ class _DiligenceAppState extends State<DiligenceApp> {
       providers: _container.providers(),
       child: AppObserver(
         logger: loggerFactory('AppObserver'),
-        child: MaterialApp(
+        child: MaterialApp.router(
           title: 'Diligence',
           theme: diligenceTheme,
-          initialRoute: _initialRoute,
           localizationsDelegates: const [
             GlobalMaterialLocalizations.delegate,
             flloc.GlobalWidgetsLocalizations.delegate,
@@ -78,32 +78,76 @@ class _DiligenceAppState extends State<DiligenceApp> {
           supportedLocales: const [
             Locale('en'), // English
           ],
-          routes: {
-            '/': (context) => HomeScreen(clock: Provider.of<Clock>(context)),
-            '/tasks': (context) => TasksScreen(
-              diligent: Provider.of<Diligent>(context),
-              clock: Provider.of<Clock>(context),
-            ),
-            '/focus': (context) {
-              final diligent = Provider.of<Diligent>(context);
-              final focusQueueManager = Provider.of<FocusQueueManager>(context);
-              return FocusScreen(
-                diligent: diligent,
-                clock: Provider.of<Clock>(context),
-                queueEventStream: focusQueueManager.updateEventStream,
-              );
-            },
-            '/review': (context) => const ReviewScreen(title: 'Diligence'),
-            '/settings': (context) {
-              return SettingsScreen(
-                config: Provider.of<DiligenceConfig>(context),
-                logger: loggerFactory('SettingsScreen'),
-                onUpdateConfig: updateConfigHandler,
-                configManager: _container.di.configManager,
-                platform: _container.di.platform,
-              );
-            },
-          },
+          routerConfig: GoRouter(
+            initialLocation: _initialRoute,
+            routes: [
+              GoRoute(
+                name: 'home',
+                path: '/',
+                builder: (context, state) =>
+                    HomeScreen(clock: Provider.of<Clock>(context)),
+              ),
+              GoRoute(
+                name: 'tasks',
+                path: '/tasks',
+                builder: (context, state) => TasksScreen(
+                  diligent: Provider.of<Diligent>(context),
+                  clock: Provider.of<Clock>(context),
+                ),
+                routes: [
+                  GoRoute(
+                    name: 'task-detail',
+                    path: ':taskId',
+                    builder: (context, state) {
+                      final taskIdParam = state.pathParameters['taskId'];
+                      final int? taskId = taskIdParam == null
+                          ? null
+                          : int.parse(taskIdParam);
+                      return TasksScreen(
+                        diligent: Provider.of<Diligent>(context),
+                        clock: Provider.of<Clock>(context),
+                        rootId: taskId,
+                      );
+                    },
+                  ),
+                ],
+              ),
+              GoRoute(
+                name: 'focus',
+                path: '/focus',
+                builder: (context, state) {
+                  final diligent = Provider.of<Diligent>(context);
+                  final focusQueueManager = Provider.of<FocusQueueManager>(
+                    context,
+                  );
+                  return FocusScreen(
+                    diligent: diligent,
+                    clock: Provider.of<Clock>(context),
+                    queueEventStream: focusQueueManager.updateEventStream,
+                  );
+                },
+              ),
+              GoRoute(
+                name: 'review',
+                path: '/review',
+                builder: (context, state) =>
+                    const ReviewScreen(title: 'Diligence'),
+              ),
+              GoRoute(
+                name: 'settings',
+                path: '/settings',
+                builder: (context, state) {
+                  return SettingsScreen(
+                    config: Provider.of<DiligenceConfig>(context),
+                    logger: loggerFactory('SettingsScreen'),
+                    onUpdateConfig: updateConfigHandler,
+                    configManager: _container.di.configManager,
+                    platform: _container.di.platform,
+                  );
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );

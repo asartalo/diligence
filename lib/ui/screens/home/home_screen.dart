@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU General Public License along with
 // this program. If not, see <https://www.gnu.org/licenses/>.
 
+import 'package:go_router/go_router.dart' show GoRouterHelper;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../utils/clock.dart';
@@ -64,7 +65,7 @@ class HomeScreen extends StatelessWidget {
                     children: [
                       FilledButton(
                         onPressed: () {
-                          Navigator.pushNamed(context, '/tasks');
+                          context.goNamed('tasks');
                         },
                         style: buttonStyle,
                         child: const Text('Organize Tasks'),
@@ -72,7 +73,7 @@ class HomeScreen extends StatelessWidget {
                       const SizedBox(width: 16.0),
                       FilledButton(
                         onPressed: () {
-                          Navigator.pushNamed(context, '/focus');
+                          context.goNamed('focus');
                         },
                         style: buttonStyle,
                         child: const Text('Focus'),

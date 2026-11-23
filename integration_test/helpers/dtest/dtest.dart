@@ -17,8 +17,8 @@
 import 'package:diligence/diligence_container.dart';
 import 'package:diligence/services/diligent/tasks/tasks.dart';
 import 'package:diligence/ui/components/keys.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:meta/meta.dart';
@@ -55,24 +55,36 @@ class Dtest extends DtestBase {
 
   Future<void> navigateToReminderScreen() async {
     await tapOnMenuBarItem(drawerLinkReview);
-    expect(find.text('Review'), findsOneWidget);
+    expectAppBarTitle('Review');
   }
 
   Future<TestTasksScreen> navigateToTasksScreen() async {
     await tapOnMenuBarItem(drawerLinkTasks);
-    expect(find.text('Tasks'), findsOneWidget);
+    return assertInTasksScreen();
+  }
+
+  void expectAppBarTitle(String title) {
+    expect(
+      find.descendant(of: find.byType(AppBar), matching: find.text(title)),
+      findsOneWidget,
+    );
+  }
+
+  Future<TestTasksScreen> assertInTasksScreen() async {
+    expectAppBarTitle('Tasks');
     return TestTasksScreen(this);
   }
 
   Future<TestFocusScreen> navigateToFocusScreen() async {
     await tapOnMenuBarItem(drawerLinkFocus);
-    expect(find.text('Focus'), findsOneWidget);
+    expectAppBarTitle('Focus');
     return TestFocusScreen(this);
   }
 
   Future<void> navigateToSettingsScreen() async {
     await tapOnMenuBarItem(drawerLinkSettings);
-    expect(find.text('Settings'), findsAtLeast(1));
+    expectAppBarTitle('Settings');
+    // expect(find.text('Settings'), findsAtLeast(1));
   }
 
   Future<void> setUpInitialTasks(List<SetupTaskParam> taskParams) async {
