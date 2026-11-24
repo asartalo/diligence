@@ -48,14 +48,82 @@ class DiligenceApp extends StatefulWidget {
 class _DiligenceAppState extends State<DiligenceApp> {
   late DiligenceContainer _container;
   late Key _key;
-  late String _initialRoute;
+  late GoRouter _router;
 
   @override
   void initState() {
     super.initState();
     _key = Key(uuidv4());
     _container = widget.container;
-    _initialRoute = '/';
+    _router = GoRouter(
+      initialLocation: '/',
+      routes: [
+        GoRoute(
+          name: 'home',
+          path: '/',
+          builder: (context, state) =>
+              HomeScreen(clock: Provider.of<Clock>(context)),
+        ),
+        GoRoute(
+          name: 'tasks',
+          path: '/tasks',
+          builder: (context, state) => TasksScreen(
+            diligent: Provider.of<Diligent>(context),
+            clock: Provider.of<Clock>(context),
+          ),
+          routes: [
+            GoRoute(
+              name: 'task-detail',
+              path: ':taskId',
+              builder: (context, state) {
+                final taskIdParam = state.pathParameters['taskId'];
+                final int? taskId = taskIdParam == null
+                    ? null
+                    : int.parse(taskIdParam);
+                return TasksScreen(
+                  diligent: Provider.of<Diligent>(context),
+                  clock: Provider.of<Clock>(context),
+                  rootId: taskId,
+                );
+              },
+            ),
+          ],
+        ),
+        GoRoute(
+          name: 'focus',
+          path: '/focus',
+          builder: (context, state) {
+            final diligent = Provider.of<Diligent>(context);
+            final focusQueueManager = Provider.of<FocusQueueManager>(context);
+            return FocusScreen(
+              diligent: diligent,
+              clock: Provider.of<Clock>(context),
+              queueEventStream: focusQueueManager.updateEventStream,
+            );
+          },
+        ),
+        GoRoute(
+          name: 'review',
+          path: '/review',
+          builder: (context, state) => const ReviewScreen(title: 'Diligence'),
+        ),
+        GoRoute(
+          name: 'settings',
+          path: '/settings',
+          builder: (context, state) {
+            final loggerFactory = _container.di.loggerFactoryFunc;
+            return SettingsScreen(
+              config: Provider.of<DiligenceConfig>(context),
+              logger: loggerFactory('SettingsScreen'),
+              onUpdateConfig: (DiligenceConfig config) =>
+                  updateConfigHandler(context, config),
+              configManager: _container.di.configManager,
+              platform: _container.di.platform,
+            );
+          },
+        ),
+      ],
+    );
   }
 
   // This widget is the root of your application.
@@ -78,88 +146,21 @@ class _DiligenceAppState extends State<DiligenceApp> {
           supportedLocales: const [
             Locale('en'), // English
           ],
-          routerConfig: GoRouter(
-            initialLocation: _initialRoute,
-            routes: [
-              GoRoute(
-                name: 'home',
-                path: '/',
-                builder: (context, state) =>
-                    HomeScreen(clock: Provider.of<Clock>(context)),
-              ),
-              GoRoute(
-                name: 'tasks',
-                path: '/tasks',
-                builder: (context, state) => TasksScreen(
-                  diligent: Provider.of<Diligent>(context),
-                  clock: Provider.of<Clock>(context),
-                ),
-                routes: [
-                  GoRoute(
-                    name: 'task-detail',
-                    path: ':taskId',
-                    builder: (context, state) {
-                      final taskIdParam = state.pathParameters['taskId'];
-                      final int? taskId = taskIdParam == null
-                          ? null
-                          : int.parse(taskIdParam);
-                      return TasksScreen(
-                        diligent: Provider.of<Diligent>(context),
-                        clock: Provider.of<Clock>(context),
-                        rootId: taskId,
-                      );
-                    },
-                  ),
-                ],
-              ),
-              GoRoute(
-                name: 'focus',
-                path: '/focus',
-                builder: (context, state) {
-                  final diligent = Provider.of<Diligent>(context);
-                  final focusQueueManager = Provider.of<FocusQueueManager>(
-                    context,
-                  );
-                  return FocusScreen(
-                    diligent: diligent,
-                    clock: Provider.of<Clock>(context),
-                    queueEventStream: focusQueueManager.updateEventStream,
-                  );
-                },
-              ),
-              GoRoute(
-                name: 'review',
-                path: '/review',
-                builder: (context, state) =>
-                    const ReviewScreen(title: 'Diligence'),
-              ),
-              GoRoute(
-                name: 'settings',
-                path: '/settings',
-                builder: (context, state) {
-                  return SettingsScreen(
-                    config: Provider.of<DiligenceConfig>(context),
-                    logger: loggerFactory('SettingsScreen'),
-                    onUpdateConfig: updateConfigHandler,
-                    configManager: _container.di.configManager,
-                    platform: _container.di.platform,
-                  );
-                },
-              ),
-            ],
-          ),
+          routerConfig: _router,
         ),
       ),
     );
   }
 
-  Future<void> updateConfigHandler(DiligenceConfig config) {
+  Future<void> updateConfigHandler(
+    BuildContext context,
+    DiligenceConfig config,
+  ) {
     return _container.updateConfig(config, () async {
       final newContainer = await _container.reloadContainer();
       setState(() {
         _container = newContainer;
         _key = Key(uuidv4());
-        _initialRoute = '/settings';
       });
     });
   }
