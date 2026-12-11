@@ -18,7 +18,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../models/commands/commands.dart';
 import '../../../services/diligent/tasks/task_list.dart';
-import '../../../utils/clock.dart';
 import '../../../utils/types.dart';
 import '../tasks/task_item.dart';
 import 'keys.dart' as keys;
@@ -60,23 +59,23 @@ class TaskStylerNarrow extends TaskStyler {
 
 class FocusQueue extends StatelessWidget {
   final TaskList queue;
-  final Clock clock;
   final void Function(int oldIndex, int newIndex) onReorderQueue;
   final TaskIndexCallback onUpdateTask;
   final TaskIndexCallback onRequestTask;
   final TaskAncestorsCallback getAncestors;
   final void Function(Command command, int index) onCommand;
+  final TaskItemBuilder taskItemBuilder;
   final ScrollController? scrollController;
 
   const FocusQueue({
     super.key,
-    required this.clock,
     required this.queue,
     required this.onReorderQueue,
     required this.onUpdateTask,
     required this.onRequestTask,
     required this.onCommand,
     required this.getAncestors,
+    required this.taskItemBuilder,
     this.scrollController,
   });
 
@@ -99,8 +98,7 @@ class FocusQueue extends StatelessWidget {
             return ReorderableDelayedDragStartListener(
               key: Key('fQ-${task.id}'),
               index: index,
-              child: TaskItem(
-                clock: clock,
+              child: taskItemBuilder(
                 task: task,
                 focused: true,
                 showAncestry: index == 0,

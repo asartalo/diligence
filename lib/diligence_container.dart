@@ -18,11 +18,8 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
-import 'package:provider/provider.dart';
-import 'package:provider/single_child_widget.dart';
 
 import 'di/app_state_scope.dart';
 import 'di/root_scope.dart';
@@ -31,9 +28,6 @@ import 'models/notices/error_notice.dart';
 import 'services/config_manager.dart';
 import 'services/diligent/diligent.dart';
 import 'services/diligent/initial_areas.dart';
-import 'services/review_data/review_data_bloc.dart';
-import 'services/review_data_service.dart';
-import 'services/side_effects.dart';
 import 'services/logger/logger.dart';
 
 final loadAssetString = rootBundle.loadString;
@@ -50,26 +44,6 @@ class DiligenceContainer {
     required this.di,
     this.test = false,
   });
-
-  List<SingleChildWidget> providers() {
-    return [
-      Provider(create: (_) => config),
-      Provider(create: (_) => diligent),
-      Provider(create: (_) => di.clock),
-      Provider(create: (_) => _sideEffects()),
-      Provider(create: (_) => di.noticeQueue),
-      Provider(create: (_) => di.loggerFactoryFunc),
-      Provider(create: (_) => di.focusQueueManager),
-      BlocProvider(
-        create: (_) =>
-            ReviewDataBloc(ReviewDataService(), sideEffects: _sideEffects()),
-      ),
-    ];
-  }
-
-  SideEffects _sideEffects() {
-    return kReleaseMode ? ProductionSideEffects() : DevSideEffects(config);
-  }
 
   Future<void> resetDataForTests() async {
     if (test) {
@@ -145,7 +119,7 @@ class DiligenceContainer {
     final result = await configManager.loadConfig(
       dbPath: dbPath,
       showDbPath: !kReleaseMode,
-      showReviewPage: test,
+      showReviewPage: test || !kReleaseMode,
     );
     return result.unwrap();
   }

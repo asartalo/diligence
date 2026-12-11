@@ -28,18 +28,24 @@ import '../../../utils/clock.dart';
 import '../../components/common_screen.dart';
 import '../../components/reveal_on_hover.dart';
 import '../tasks/task_dialog.dart';
+import '../tasks/task_item.dart';
 import 'focus_queue.dart';
 
 class FocusScreen extends StatefulWidget {
   final Diligent diligent;
   final DiligentCommander commander;
   final Clock clock;
+  final TaskItemBuilder taskItemBuilder;
   final Stream<FocusQueueEvent> queueEventStream;
+  final CommonScreenBuilder commonScreen;
+
   FocusScreen({
     super.key,
     required this.diligent,
     required this.clock,
     required this.queueEventStream,
+    required this.taskItemBuilder,
+    required this.commonScreen,
   }) : commander = DiligentCommander(diligent);
 
   @override
@@ -57,6 +63,7 @@ class _FocusScreenState extends State<FocusScreen> {
 
   Diligent get diligent => widget.diligent;
   Clock get clock => widget.clock;
+  TaskItemBuilder get taskItemBuilder => widget.taskItemBuilder;
   Stream<FocusQueueEvent> get updateStream => widget.queueEventStream;
 
   @override
@@ -113,7 +120,7 @@ class _FocusScreenState extends State<FocusScreen> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final wideScreen = constraints.minWidth > 800;
-        return CommonScreen(
+        return widget.commonScreen(
           title: 'Focus',
           child: Align(
             alignment: hasTasks ? Alignment.topCenter : Alignment.center,
@@ -135,7 +142,7 @@ class _FocusScreenState extends State<FocusScreen> {
       children: [
         FocusQueue(
           queue: _queue,
-          clock: clock,
+          taskItemBuilder: taskItemBuilder,
           onReorderQueue: _handleReorderQueue,
           onRequestTask: _handleRequestTask,
           onUpdateTask: _handleUpdateTask,

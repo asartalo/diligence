@@ -15,6 +15,8 @@
 // this program. If not, see <https://www.gnu.org/licenses/>.
 
 import 'package:file/file.dart';
+import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
 import 'package:sqlite_async/sqlite_async.dart';
 
 import '../diligence_config.dart';
@@ -37,6 +39,11 @@ import '../services/jobs/reminder_job_runner.dart';
 import '../services/logger/logger_factory.dart';
 import '../services/logger/observer_logger.dart';
 import '../services/notices/notice_queue.dart';
+import '../ui/screens/focus/focus_screen_scope.dart';
+import '../ui/screens/home/home_screen_scope.dart';
+import '../ui/screens/review/review_screen_scope.dart';
+import '../ui/screens/settings/settings_screen_scope.dart';
+import '../ui/screens/tasks/tasks_screen_scope.dart';
 import '../utils/clock.dart';
 import '../services/logger/logger.dart';
 import 'read_tx_scope.dart';
@@ -198,6 +205,30 @@ class AppStateScope {
       details: row.details,
     );
   };
+
+  // Screens
+  Widget homeScreenBuilder(_, _) => HomeScreenScope(parent: this).screen;
+
+  Widget tasksScreenBuilder(_, GoRouterState state) {
+    final taskIdParam = state.pathParameters['taskId'];
+    final int? taskId = taskIdParam == null ? null : int.parse(taskIdParam);
+    return TasksScreenScope(parent: this, rootId: taskId).screen;
+  }
+
+  Widget focusScreenBuilder(_, _) => FocusScreenScope(parent: this).screen;
+
+  Widget reviewScreenBuilder(_, _) => ReviewScreenScope(parent: this).screen;
+
+  Widget settingsScreenBuilder(
+    Future<void> Function(DiligenceConfig config) updateConfigHandler,
+    BuildContext context,
+    GoRouterState state,
+  ) {
+    return SettingsScreenScope(
+      parent: this,
+      onUpdateConfig: updateConfigHandler,
+    ).screen;
+  }
 }
 
 typedef TransactFunc<T> = Future<T> Function(WriteTxScope scope);

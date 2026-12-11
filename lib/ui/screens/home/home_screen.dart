@@ -25,8 +25,13 @@ import '../../components/common_screen.dart';
 @immutable
 class HomeScreen extends StatelessWidget {
   final Clock clock;
+  final CommonScreenBuilder commonScreen;
 
-  const HomeScreen({super.key, required this.clock});
+  const HomeScreen({
+    super.key,
+    required this.clock,
+    required this.commonScreen,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +46,7 @@ class HomeScreen extends StatelessWidget {
       minimumSize: const Size(64.0, 64.0),
     );
 
-    return CommonScreen(
+    return commonScreen(
       title: 'Diligence',
       child: SingleChildScrollView(
         child: Container(

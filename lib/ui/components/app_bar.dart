@@ -15,46 +15,51 @@
 // this program. If not, see <https://www.gnu.org/licenses/>.
 
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 
 import '../../utils/clock.dart';
 import '../../utils/i18n.dart';
 import 'clock_wrap.dart';
 import 'keys.dart' as keys;
 
-AppBar appBar(BuildContext context, String title) {
-  final clock = Provider.of<Clock>(context);
-  final theme = Theme.of(context);
-  final titleStyle = theme.textTheme.titleLarge!.merge(
-    TextStyle(color: theme.textTheme.bodyLarge!.color),
-  );
-  // final dateFormatWithDay = DateFormat('EEEE, MMMM d, y').add_jm();
+class DiligenceAppBar extends StatelessWidget {
+  final String title;
+  final Clock clock;
 
-  return AppBar(
-    leading: IconButton(
-      key: keys.appBarMenuButton,
-      icon: Icon(Icons.menu, color: theme.textTheme.bodyLarge!.color),
-      onPressed: () {
-        Scaffold.of(context).openDrawer();
-      },
-      tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
-    ),
-    actions: <Widget>[
-      Padding(
-        padding: const EdgeInsets.only(right: 20.0),
-        child: Center(
-          child: ClockWrap(
-            clock: clock,
-            builder: (time) => Text(
-              dateFormatWithDay.format(time),
-              style: theme.textTheme.bodyMedium,
+  const DiligenceAppBar({super.key, required this.title, required this.clock});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final titleStyle = theme.textTheme.titleLarge!.merge(
+      TextStyle(color: theme.textTheme.bodyLarge!.color),
+    );
+
+    return AppBar(
+      leading: IconButton(
+        key: keys.appBarMenuButton,
+        icon: Icon(Icons.menu, color: theme.textTheme.bodyLarge!.color),
+        onPressed: () {
+          Scaffold.of(context).openDrawer();
+        },
+        tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
+      ),
+      actions: <Widget>[
+        Padding(
+          padding: const EdgeInsets.only(right: 20.0),
+          child: Center(
+            child: ClockWrap(
+              clock: clock,
+              builder: (time) => Text(
+                dateFormatWithDay.format(time),
+                style: theme.textTheme.bodyMedium,
+              ),
             ),
           ),
         ),
-      ),
-    ],
-    title: Text(title, style: titleStyle),
-    backgroundColor: theme.colorScheme.surface,
-    shadowColor: Colors.transparent,
-  );
+      ],
+      title: Text(title, style: titleStyle),
+      backgroundColor: theme.colorScheme.surface,
+      shadowColor: Colors.transparent,
+    );
+  }
 }

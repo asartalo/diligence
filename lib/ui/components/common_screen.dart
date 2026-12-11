@@ -15,25 +15,58 @@
 // this program. If not, see <https://www.gnu.org/licenses/>.
 
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 
-import '../../diligence_config.dart';
-import '../../services/notices/notice_queue.dart';
+import '../../utils/clock.dart';
 import './app_bar.dart';
 import 'diligence_drawer.dart';
 import 'notice_area.dart';
 
+typedef CommonScreenBuilder =
+    CommonScreen Function({
+      Key? key,
+      required String title,
+      required Widget child,
+      Widget? floatingActionButton,
+    });
+
 class CommonScreen extends StatelessWidget {
   final Widget child;
   final String title;
+  final Clock clock;
   final Widget? floatingActionButton;
+  final DiligenceDrawer drawer;
+  final NoticeArea noticeArea;
 
   const CommonScreen({
     super.key,
     required this.title,
     required this.child,
+    required this.drawer,
+    required this.noticeArea,
     this.floatingActionButton,
+    required this.clock,
   });
+
+  static CommonScreenBuilder builder({
+    required DiligenceDrawer drawer,
+    required NoticeArea noticeArea,
+    required Clock clock,
+  }) {
+    return ({
+      Key? key,
+      required String title,
+      required Widget child,
+      Widget? floatingActionButton,
+    }) => CommonScreen(
+      key: key,
+      clock: clock,
+      title: title,
+      floatingActionButton: floatingActionButton,
+      drawer: drawer,
+      noticeArea: noticeArea,
+      child: child,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,25 +77,17 @@ class CommonScreen extends StatelessWidget {
         preferredSize: const Size.fromHeight(56),
         child: Hero(
           tag: 'appbar',
-          child: Builder(builder: (context) => appBar(context, title)),
+          child: DiligenceAppBar(title: title, clock: clock),
         ),
       ),
       backgroundColor: theme.colorScheme.surface,
       body: Builder(
         builder: (context) {
-          return Stack(
-            children: [
-              child,
-              NoticeArea(noticeQueue: Provider.of<NoticeQueue>(context)),
-            ],
-          );
+          return Stack(children: [child, noticeArea]);
         },
       ),
       floatingActionButton: floatingActionButton,
-      drawer: Builder(
-        builder: (context) =>
-            DiligenceDrawer(config: Provider.of<DiligenceConfig>(context)),
-      ),
+      drawer: Builder(builder: (_) => drawer),
     );
   }
 }

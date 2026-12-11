@@ -16,7 +16,6 @@
 
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 
 import '../../../models/commands/commands.dart';
 import '../../../services/diligent/tasks/tasks.dart';
@@ -35,6 +34,22 @@ import 'task_menu_item.dart';
 part 'task_item_style.dart';
 
 typedef TaskAncestorsCallback = Future<List<Task>> Function(Task task);
+typedef TaskItemBuilder =
+    TaskItem Function({
+      int? childrenCount,
+      bool focused,
+      TaskAncestorsCallback? getAncestors,
+      Key? key,
+      int? level,
+      double levelScale,
+      required TaskCommandCallback onCommand,
+      required TaskCallback onRequestTask,
+      TaskCallback? onToggleExpandTask,
+      required TaskCallback onUpdateTask,
+      bool showAncestry,
+      TaskItemStyle style,
+      required Task task,
+    });
 
 class TaskItem extends StatefulWidget {
   final Task task;
@@ -46,10 +61,11 @@ class TaskItem extends StatefulWidget {
   final bool focused;
   final bool showAncestry;
   final int? level;
+  final double levelScale;
   final int? childrenCount;
   final TaskItemStyle style;
-  final double levelScale;
   final Clock clock;
+  final Diligent diligent;
 
   const TaskItem({
     super.key,
@@ -58,15 +74,52 @@ class TaskItem extends StatefulWidget {
     required this.onRequestTask,
     required this.onCommand,
     required this.clock,
+    required this.diligent,
     this.getAncestors,
-    this.showAncestry = false,
     this.focused = false,
+    this.showAncestry = false,
     this.onToggleExpandTask,
     this.level,
     this.levelScale = 30.0,
     this.childrenCount,
     this.style = normalTaskItemStyle,
   });
+
+  static TaskItemBuilder builder({
+    required Clock clock,
+    required Diligent diligent,
+  }) {
+    return ({
+      Key? key,
+      required Task task,
+      required TaskCallback onUpdateTask,
+      required TaskCallback onRequestTask,
+      required TaskCommandCallback onCommand,
+      TaskCallback? onToggleExpandTask,
+      TaskAncestorsCallback? getAncestors,
+      bool focused = false,
+      bool showAncestry = false,
+      int? level,
+      double levelScale = 30.0,
+      int? childrenCount,
+      TaskItemStyle style = normalTaskItemStyle,
+    }) => TaskItem(
+      clock: clock,
+      diligent: diligent,
+      task: task,
+      onUpdateTask: onUpdateTask,
+      onRequestTask: onRequestTask,
+      onCommand: onCommand,
+      getAncestors: getAncestors,
+      focused: focused,
+      showAncestry: showAncestry,
+      onToggleExpandTask: onToggleExpandTask,
+      level: level,
+      levelScale: levelScale,
+      childrenCount: childrenCount,
+      style: style,
+    );
+  }
 
   @override
   State<TaskItem> createState() => _TaskItemState();
@@ -78,6 +131,7 @@ class _TaskItemState extends State<TaskItem> {
 
   Task get task => widget.task;
   Clock get clock => widget.clock;
+  Diligent get diligent => widget.diligent;
   TaskItemStyle get style => widget.style;
   bool get showAncestry => widget.showAncestry;
   TaskAncestorsCallback? get getAncestors => widget.getAncestors;
@@ -249,7 +303,6 @@ class _TaskItemState extends State<TaskItem> {
   }
 
   List<Widget> _taskMenuItems(BuildContext context) {
-    final diligent = Provider.of<Diligent>(context);
     return [
       TaskMenuItem(
         key: keys.taskMenuEdit,

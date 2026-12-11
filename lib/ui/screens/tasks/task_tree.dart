@@ -18,7 +18,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../models/commands/commands.dart';
 import '../../../services/diligent/diligent.dart';
-import '../../../utils/clock.dart';
 import '../../../utils/types.dart';
 import 'keys.dart' as keys;
 import 'task_item.dart';
@@ -28,18 +27,18 @@ class TaskTree extends StatelessWidget {
   final TaskIndexCallback onUpdateTask;
   final TaskIndexCallback onRequestTask;
   final TaskIndexCallback onToggleExpandTask;
-  final Clock clock;
+  final TaskItemBuilder taskItemBuilder;
   final void Function(Command command, int index) onCommand;
   final void Function(int oldIndex, int newIndex) onReorder;
 
   const TaskTree({
     super.key,
-    required this.clock,
     required this.taskNodes,
     required this.onUpdateTask,
     required this.onReorder,
     required this.onRequestTask,
     required this.onToggleExpandTask,
+    required this.taskItemBuilder,
     required this.onCommand,
   });
 
@@ -55,9 +54,8 @@ class TaskTree extends StatelessWidget {
         return ReorderableDelayedDragStartListener(
           key: Key(task.id.toString()),
           index: index,
-          child: TaskItem(
+          child: taskItemBuilder(
             task: task,
-            clock: clock,
             onUpdateTask: (task) => onUpdateTask(task, index),
             onRequestTask: (task) => onRequestTask(task, index),
             onToggleExpandTask: (task) => onToggleExpandTask(task, index),

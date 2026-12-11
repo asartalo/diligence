@@ -28,17 +28,23 @@ import '../../../utils/clock.dart';
 import '../../components/common_screen.dart';
 import 'keys.dart' as keys;
 import 'task_dialog.dart';
+import 'task_item.dart';
 import 'task_tree.dart';
 
 class TasksScreen extends StatefulWidget {
   final Diligent diligent;
   final DiligentCommander commander;
   final Clock clock;
+  final TaskItemBuilder taskItemBuilder;
   final int? rootId;
+  final CommonScreenBuilder commonScreen;
+
   TasksScreen({
     super.key,
     required this.diligent,
     required this.clock,
+    required this.commonScreen,
+    required this.taskItemBuilder,
     this.rootId,
   }) : commander = DiligentCommander(diligent);
 
@@ -52,6 +58,7 @@ class _TasksScreenState extends State<TasksScreen> {
 
   Diligent get diligent => widget.diligent;
   Clock get clock => widget.clock;
+  TaskItemBuilder get taskItemBuilder => widget.taskItemBuilder;
 
   @override
   void initState() {
@@ -100,7 +107,7 @@ class _TasksScreenState extends State<TasksScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return CommonScreen(
+    return widget.commonScreen(
       title: 'Tasks',
       floatingActionButton: FloatingActionButton(
         key: keys.addTaskFloatingButton,
@@ -111,7 +118,7 @@ class _TasksScreenState extends State<TasksScreen> {
         child: const Icon(Icons.add),
       ),
       child: TaskTree(
-        clock: clock,
+        taskItemBuilder: taskItemBuilder,
         taskNodes: _taskNodes,
         onUpdateTask: _handleUpdateTask,
         onReorder: _handleReorder,

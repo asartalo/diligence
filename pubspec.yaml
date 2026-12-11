@@ -23,52 +23,44 @@ environment:
 dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
-  async: ^2.11.0
-  bloc: any
-  clock: ^1.1.1
   collection: ^1.16.0
   cupertino_icons: ^2.0.0
   dartz: ^0.10.1
   date_field: ^7.0.0
   equatable: ^3.0.0
-  fake_async: ^1.3.1
   file: ^7.0.1
   file_selector: ^1.0.3
   fl_chart: ^1.0.0
   flutter:
     sdk: flutter
-  flutter_bloc: ^9.1.0
   flutter_localizations:
     sdk: flutter
   flutter_markdown: ^0.7.6+2
-  go_router: "^18.1.4"
+  go_router: "^18.2.0"
   intl: any
   logger: ^2.4.0
   meta: any
   path: ^1.8.3 # any until we resolve integration_test upgrade
   path_provider: ^2.1.2
-  provider: ^6.1.1
   pub_semver: ^2.1.4
   sqlite_async: ^0.14.5
-  sqlite3: ^3.9.2
-  uuid: ^4.3.3
+  sqlite3: ^3.9.3
+  uuid: ^4.7.0
   yaml: ^3.1.2
   yaml_edit: ^2.2.1
-  hooks: ^2.2.0
-  code_assets: ^2.1.0
-  native_toolchain_c: ^0.19.5
-
   material_ui: any
-  cupertino_ui: ^1.1.7
+  cupertino_ui: ^1.1.8
+  clock: ^1.1.3
+
 dev_dependencies:
-  analyzer: ^14.7.0
   build_runner: ^2.17.1
   conventional: ^0.5.0
+  dependency_validator: any
+  dart_pubspec_licenses: ^3.2.0
   flutter_driver:
     sdk: flutter
-  flutter_launcher_icons: ^0.14.3
+  flutter_launcher_icons: any
   flutter_lints: ^6.0.0
-  flutter_oss_licenses: ^3.0.4
   flutter_test:
     sdk: flutter
   git_hooks: ^1.0.1

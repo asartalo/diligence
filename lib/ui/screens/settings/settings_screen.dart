@@ -33,6 +33,7 @@ class SettingsScreen extends StatelessWidget with Snacker {
   final Logger logger;
   final ConfigManager configManager;
   final PlatformWrapped platform;
+  final CommonScreenBuilder commonScreen;
 
   final void Function(DiligenceConfig config) onUpdateConfig;
 
@@ -43,6 +44,7 @@ class SettingsScreen extends StatelessWidget with Snacker {
     required this.onUpdateConfig,
     required this.logger,
     required this.configManager,
+    required this.commonScreen,
   });
 
   @override
@@ -52,7 +54,7 @@ class SettingsScreen extends StatelessWidget with Snacker {
       const TextStyle(fontSize: 32.0, fontWeight: FontWeight.w300),
     );
 
-    return CommonScreen(
+    return commonScreen(
       title: 'Settings',
       child: CustomScrollView(
         slivers: [

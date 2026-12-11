@@ -24,7 +24,6 @@ import '../../../services/diligent/tasks/tasks.dart';
 import '../../../utils/clock.dart';
 import '../../../utils/i18n.dart';
 import '../../components/reveal_on_hover.dart';
-import '../../di/with_clock.dart';
 import 'keys.dart' as keys;
 import 'reminder_field.dart';
 
@@ -158,18 +157,14 @@ class _TaskDialogState extends State<TaskDialog> {
   }
 
   Widget reminderField() {
-    return WithClock(
-      builder: (clock, context) {
-        return ReminderField(
-          task: task,
-          clock: clock,
-          onAddReminder: (reminder) {
-            setState(() {
-              reminders.add(reminder);
-              _showReminderFields = false;
-            });
-          },
-        );
+    return ReminderField(
+      task: task,
+      clock: clock,
+      onAddReminder: (reminder) {
+        setState(() {
+          reminders.add(reminder);
+          _showReminderFields = false;
+        });
       },
     );
   }

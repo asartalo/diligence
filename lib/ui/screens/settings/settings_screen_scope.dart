@@ -14,15 +14,23 @@
 // You should have received a copy of the GNU General Public License along with
 // this program. If not, see <https://www.gnu.org/licenses/>.
 
-part of 'review_data_bloc.dart';
+import '../../../diligence_config.dart';
+import '../screen_scope.dart';
+import 'settings_screen.dart';
 
-abstract class ReviewDataEvent extends Equatable {
-  const ReviewDataEvent();
+typedef UpdateConfigHandler = Future<void> Function(DiligenceConfig config);
 
-  @override
-  List<Object> get props => [];
-}
+class SettingsScreenScope extends ScreenScope {
+  final UpdateConfigHandler onUpdateConfig;
 
-class ReviewDataRequested extends ReviewDataEvent {
-  const ReviewDataRequested();
+  SettingsScreenScope({required super.parent, required this.onUpdateConfig});
+
+  SettingsScreen get screen => SettingsScreen(
+    platform: parent.platform,
+    config: config,
+    onUpdateConfig: onUpdateConfig,
+    logger: parent.loggerFactoryFunc('SettingsScreen'),
+    configManager: parent.configManager,
+    commonScreen: commonScreenBuilder,
+  );
 }

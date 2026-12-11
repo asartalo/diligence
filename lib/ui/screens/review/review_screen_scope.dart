@@ -14,26 +14,19 @@
 // You should have received a copy of the GNU General Public License along with
 // this program. If not, see <https://www.gnu.org/licenses/>.
 
-part of 'review_data_bloc.dart';
+import '../../../services/review_data_service.dart';
+import '../screen_scope.dart';
+import 'review_screen.dart';
 
-abstract class ReviewDataState extends Equatable {
-  final Maybe<ReviewSummaryData> maybeSummaryData;
-  const ReviewDataState(this.maybeSummaryData);
+class ReviewScreenScope extends ScreenScope {
+  ReviewScreenScope({required super.parent});
 
-  @override
-  List<Object> get props => [maybeSummaryData];
+  ReviewDataService get reviewDataService => ReviewDataService();
 
-  bool hasData() => false;
-}
-
-class ReviewDataInitial extends ReviewDataState {
-  ReviewDataInitial() : super(Maybe<ReviewSummaryData>(null));
-}
-
-class ReviewDataAvailable extends ReviewDataState {
-  ReviewDataAvailable(ReviewSummaryData summaryData)
-    : super(Maybe<ReviewSummaryData>(summaryData));
-
-  @override
-  bool hasData() => true;
+  ReviewScreen get screen => ReviewScreen(
+    title: 'Diligence',
+    commonScreen: commonScreenBuilder,
+    clock: clock,
+    dataService: reviewDataService,
+  );
 }

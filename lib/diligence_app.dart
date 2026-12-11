@@ -18,20 +18,12 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' as flloc;
-import 'package:provider/provider.dart';
 
 import 'app_observer.dart';
+import 'di/app_state_scope.dart';
 import 'diligence_config.dart';
 import 'diligence_container.dart';
-import 'services/diligent/diligent.dart';
-import 'services/diligent/focus_queue_manager.dart';
 import 'ui/diligence_theme.dart';
-import 'ui/screens/focus/focus_screen.dart';
-import 'ui/screens/home/home_screen.dart';
-import 'ui/screens/review/review_screen.dart';
-import 'ui/screens/settings/settings_screen.dart';
-import 'ui/screens/tasks/tasks_screen.dart';
-import 'utils/clock.dart';
 import 'utils/uuidv4.dart';
 
 final diligenceTheme = DiligenceTheme.createThemeData();
@@ -50,6 +42,8 @@ class _DiligenceAppState extends State<DiligenceApp> {
   late Key _key;
   late GoRouter _router;
 
+  AppStateScope get di => _container.di;
+
   @override
   void initState() {
     super.initState();
@@ -61,66 +55,36 @@ class _DiligenceAppState extends State<DiligenceApp> {
         GoRoute(
           name: 'home',
           path: '/',
-          builder: (context, state) =>
-              HomeScreen(clock: Provider.of<Clock>(context)),
+          builder: (context, state) => di.homeScreenBuilder(context, state),
         ),
         GoRoute(
           name: 'tasks',
           path: '/tasks',
-          builder: (context, state) => TasksScreen(
-            diligent: Provider.of<Diligent>(context),
-            clock: Provider.of<Clock>(context),
-          ),
+          builder: (context, state) => di.tasksScreenBuilder(context, state),
           routes: [
             GoRoute(
               name: 'task-detail',
               path: ':taskId',
-              builder: (context, state) {
-                final taskIdParam = state.pathParameters['taskId'];
-                final int? taskId = taskIdParam == null
-                    ? null
-                    : int.parse(taskIdParam);
-                return TasksScreen(
-                  diligent: Provider.of<Diligent>(context),
-                  clock: Provider.of<Clock>(context),
-                  rootId: taskId,
-                );
-              },
+              builder: (context, state) =>
+                  di.tasksScreenBuilder(context, state),
             ),
           ],
         ),
         GoRoute(
           name: 'focus',
           path: '/focus',
-          builder: (context, state) {
-            final diligent = Provider.of<Diligent>(context);
-            final focusQueueManager = Provider.of<FocusQueueManager>(context);
-            return FocusScreen(
-              diligent: diligent,
-              clock: Provider.of<Clock>(context),
-              queueEventStream: focusQueueManager.updateEventStream,
-            );
-          },
+          builder: (context, state) => di.focusScreenBuilder(context, state),
         ),
         GoRoute(
           name: 'review',
           path: '/review',
-          builder: (context, state) => const ReviewScreen(title: 'Diligence'),
+          builder: (context, state) => di.reviewScreenBuilder(context, state),
         ),
         GoRoute(
           name: 'settings',
           path: '/settings',
-          builder: (context, state) {
-            final loggerFactory = _container.di.loggerFactoryFunc;
-            return SettingsScreen(
-              config: Provider.of<DiligenceConfig>(context),
-              logger: loggerFactory('SettingsScreen'),
-              onUpdateConfig: (DiligenceConfig config) =>
-                  updateConfigHandler(context, config),
-              configManager: _container.di.configManager,
-              platform: _container.di.platform,
-            );
-          },
+          builder: (context, state) =>
+              di.settingsScreenBuilder(updateConfigHandler, context, state),
         ),
       ],
     );
@@ -130,32 +94,26 @@ class _DiligenceAppState extends State<DiligenceApp> {
   @override
   Widget build(BuildContext context) {
     final loggerFactory = _container.di.loggerFactoryFunc;
-    return MultiProvider(
+    return AppObserver(
       key: _key,
-      providers: _container.providers(),
-      child: AppObserver(
-        logger: loggerFactory('AppObserver'),
-        child: MaterialApp.router(
-          title: 'Diligence',
-          theme: diligenceTheme,
-          localizationsDelegates: const [
-            GlobalMaterialLocalizations.delegate,
-            flloc.GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          supportedLocales: const [
-            Locale('en'), // English
-          ],
-          routerConfig: _router,
-        ),
+      logger: loggerFactory('AppObserver'),
+      child: MaterialApp.router(
+        title: 'Diligence',
+        theme: diligenceTheme,
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          flloc.GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: const [
+          Locale('en'), // English
+        ],
+        routerConfig: _router,
       ),
     );
   }
 
-  Future<void> updateConfigHandler(
-    BuildContext context,
-    DiligenceConfig config,
-  ) {
+  Future<void> updateConfigHandler(DiligenceConfig config) {
     return _container.updateConfig(config, () async {
       final newContainer = await _container.reloadContainer();
       setState(() {
