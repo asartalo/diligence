@@ -29,7 +29,7 @@ import 'breadcrumb.dart';
 import 'breadcrumbs.dart';
 import 'keys.dart' as keys;
 import 'task_menu.dart';
-import 'task_menu_item.dart';
+import 'task_menu_items.dart';
 
 part 'task_item_style.dart';
 
@@ -66,6 +66,7 @@ class TaskItem extends StatefulWidget {
   final TaskItemStyle style;
   final Clock clock;
   final Diligent diligent;
+  final TaskMenuItems menuItems = const TaskMenuItems();
 
   const TaskItem({
     super.key,
@@ -130,11 +131,14 @@ class _TaskItemState extends State<TaskItem> {
   late List<Task> _ancestors;
 
   Task get task => widget.task;
+  bool get focused => widget.focused;
+  TaskCommandCallback get onCommand => widget.onCommand;
   Clock get clock => widget.clock;
   Diligent get diligent => widget.diligent;
   TaskItemStyle get style => widget.style;
   bool get showAncestry => widget.showAncestry;
   TaskAncestorsCallback? get getAncestors => widget.getAncestors;
+  TaskMenuItems get menuItems => widget.menuItems;
 
   @override
   void initState() {
@@ -273,10 +277,35 @@ class _TaskItemState extends State<TaskItem> {
         offset: Offset(0, style.trailSpacing),
         child: TaskMenu(
           onClose: focusNode.requestFocus,
-          menuChildren: _taskMenuItems(context),
+          menuChildren: _menuItems(context),
         ),
       ),
     );
+  }
+
+  List<Widget> _menuItems(BuildContext context) {
+    return [
+      menuItems.edit(() => widget.onRequestTask(task)),
+      menuItems.add(() => widget.onRequestTask(diligent.newTask(parent: task))),
+      ...task is PersistedTask ? _persistedTaskMenuItems() : [],
+    ];
+  }
+
+  List<Widget> _persistedTaskMenuItems() {
+    return [
+      menuItems.delete(() {
+        onCommand(
+          DeleteTaskCommand(task: task as PersistedTask, at: clock.now()),
+        );
+      }),
+      (focused
+          ? menuItems.unfocus(
+              () => onCommand(UnfocusTaskCommand(task: task, at: clock.now())),
+            )
+          : menuItems.focus(
+              () => onCommand(FocusTaskCommand(task: task, at: clock.now())),
+            )),
+    ];
   }
 
   double get _checkBoxSize => style.checkboxScale * 24.0;
@@ -300,59 +329,6 @@ class _TaskItemState extends State<TaskItem> {
     widget.onUpdateTask(
       done == true ? task.markDone(now) : task.markNotDone(now),
     );
-  }
-
-  List<Widget> _taskMenuItems(BuildContext context) {
-    return [
-      TaskMenuItem(
-        key: keys.taskMenuEdit,
-        icon: Icons.edit,
-        label: 'Edit',
-        onPressed: () => widget.onRequestTask(task),
-      ),
-      TaskMenuItem(
-        key: keys.taskMenuAdd,
-        icon: Icons.add,
-        label: 'Add Task',
-        onPressed: () => widget.onRequestTask(diligent.newTask(parent: task)),
-      ),
-      ...task is PersistedTask
-          ? _taskMenuItemsPersisted(task as PersistedTask)
-          : [],
-    ];
-  }
-
-  List<Widget> _taskMenuItemsPersisted(PersistedTask task) {
-    return [
-      TaskMenuItem(
-        key: keys.taskMenuDelete,
-        icon: Icons.delete,
-        label: 'Delete',
-        onPressed: () {
-          widget.onCommand(DeleteTaskCommand(task: task, at: clock.now()));
-        },
-      ),
-      _focusToggle(),
-    ];
-  }
-
-  Widget _focusToggle() {
-    return widget.focused
-        ? TaskMenuItem(
-            label: 'Unfocus',
-            key: keys.taskMenuUnfocus,
-            icon: Icons.visibility_off,
-            onPressed: () => widget.onCommand(
-              UnfocusTaskCommand(task: task, at: clock.now()),
-            ),
-          )
-        : TaskMenuItem(
-            label: 'Focus',
-            key: keys.taskMenuFocus,
-            icon: Icons.visibility,
-            onPressed: () =>
-                widget.onCommand(FocusTaskCommand(task: task, at: clock.now())),
-          );
   }
 
   Widget? _taskDetails() {
