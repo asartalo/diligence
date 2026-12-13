@@ -14,6 +14,15 @@
 // You should have received a copy of the GNU General Public License along with
 // this program. If not, see <https://www.gnu.org/licenses/>.
 
+import '../../services/diligent/tasks/tasks.dart';
+import '../../utils/clock.dart';
+import 'command.dart';
+import 'delete_task_command.dart';
+import 'focus_task_command.dart';
+import 'new_task_command.dart';
+import 'unfocus_task_command.dart';
+import 'update_task_command.dart';
+
 export 'command.dart';
 export 'command_result.dart';
 export 'delete_task_command.dart';
@@ -21,3 +30,21 @@ export 'focus_task_command.dart';
 export 'new_task_command.dart';
 export 'unfocus_task_command.dart';
 export 'update_task_command.dart';
+
+typedef TaskCommandCallback = void Function(Command command);
+
+class const TaskCommands(final Clock clock, final TaskCommandCallback send) {
+  DateTime _now() => clock.now();
+
+  void delete(PersistedTask task) =>
+      send(DeleteTaskCommand(task: task, at: _now()));
+
+  void newTask(NewTask task) => send(NewTaskCommand(task: task, at: _now()));
+
+  void update(PersistedTask task) =>
+      send(UpdateTaskCommand(at: _now(), task: task));
+
+  void focus(Task task) => send(FocusTaskCommand(at: _now(), task: task));
+
+  void unfocus(Task task) => send(UnfocusTaskCommand(at: _now(), task: task));
+}

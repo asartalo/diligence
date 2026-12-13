@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU General Public License along with
 // this program. If not, see <https://www.gnu.org/licenses/>.
 
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../models/commands/commands.dart';
@@ -25,31 +24,30 @@ import '../../../utils/types.dart';
 import '../../colors.dart' as colors;
 import '../../components/reveal_on_hover.dart';
 import '../../components/d_checkbox.dart';
-import 'breadcrumb.dart';
-import 'breadcrumbs.dart';
 import 'keys.dart' as keys;
+import 'task_breadcrumbs.dart';
+import 'task_checkbox.dart';
+import 'task_expand_button.dart';
+import 'task_item_style.dart';
 import 'task_menu.dart';
 import 'task_menu_items.dart';
 
-part 'task_item_style.dart';
-
 typedef TaskAncestorsCallback = Future<List<Task>> Function(Task task);
-typedef TaskItemBuilder =
-    TaskItem Function({
-      int? childrenCount,
-      bool focused,
-      TaskAncestorsCallback? getAncestors,
-      Key? key,
-      int? level,
-      double levelScale,
-      required TaskCommandCallback onCommand,
-      required TaskCallback onRequestTask,
-      TaskCallback? onToggleExpandTask,
-      required TaskCallback onUpdateTask,
-      bool showAncestry,
-      TaskItemStyle style,
-      required Task task,
-    });
+typedef TaskItemBuilder = TaskItem Function({
+  int? childrenCount,
+  bool focused,
+  TaskAncestorsCallback? getAncestors,
+  Key? key,
+  int? level,
+  double levelScale,
+  required TaskCommandCallback onCommand,
+  required TaskCallback onRequestTask,
+  TaskCallback? onToggleExpandTask,
+  required TaskCallback onUpdateTask,
+  bool showAncestry,
+  TaskItemStyle style,
+  required Task task,
+});
 
 class TaskItem extends StatefulWidget {
   final Task task;
@@ -128,7 +126,7 @@ class TaskItem extends StatefulWidget {
 
 class _TaskItemState extends State<TaskItem> {
   late FocusNode focusNode;
-  late List<Task> _ancestors;
+  late TaskCommands _commands;
 
   Task get task => widget.task;
   bool get focused => widget.focused;
@@ -137,14 +135,12 @@ class _TaskItemState extends State<TaskItem> {
   Diligent get diligent => widget.diligent;
   TaskItemStyle get style => widget.style;
   bool get showAncestry => widget.showAncestry;
-  TaskAncestorsCallback? get getAncestors => widget.getAncestors;
   TaskMenuItems get menuItems => widget.menuItems;
 
   @override
   void initState() {
     super.initState();
-    _ancestors = [];
-    _getAncestors();
+    _commands = TaskCommands(widget.clock, onCommand);
     focusNode = FocusNode(
       debugLabel: 'TaskItem Focus Node ${task.id} ${task.name}',
     );
@@ -154,23 +150,6 @@ class _TaskItemState extends State<TaskItem> {
   void dispose() {
     focusNode.dispose();
     super.dispose();
-  }
-
-  Future<void> _getAncestors() async {
-    if (showAncestry && getAncestors != null) {
-      final ancestors = await getAncestors!(task);
-      setState(() {
-        _ancestors = ancestors.sublist(1); // Do not include Root task
-      });
-    }
-  }
-
-  @override
-  void didUpdateWidget(covariant TaskItem oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.showAncestry != oldWidget.showAncestry) {
-      _getAncestors();
-    }
   }
 
   @override
@@ -185,11 +164,11 @@ class _TaskItemState extends State<TaskItem> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _breadcrumbs(context),
+            ...showAncestry ? [_breadcrumbs(context)] : [],
             Row(
               mainAxisAlignment: MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [_leader(), _mainContent(), _trailer(context)],
+              children: [_leader(), _mainContent(), _trailer()],
             ),
           ],
         ),
@@ -212,7 +191,7 @@ class _TaskItemState extends State<TaskItem> {
                 fontWeight: FontWeight.w300,
               ),
             ),
-            _taskDetails() ?? const SizedBox(),
+            ?_taskDetails(task.details),
           ],
         ),
       ),
@@ -220,37 +199,17 @@ class _TaskItemState extends State<TaskItem> {
   }
 
   Widget _breadcrumbs(BuildContext context) {
-    if (showAncestry) {
-      final leftSpace =
-          _expandSpacerWidth +
-          style.checkboxXOffset +
-          // The following value is based on containerSize calculation
-          // on DCheckbox
-          (_checkBoxSize * dCbDefaultContainerSize / dCbDefaultSize) -
-          12.0;
-      return Container(
-        margin: EdgeInsets.fromLTRB(leftSpace, 8.0, 0.0, 0.0),
-        child: Breadcrumbs(crumbs: _breadcrumbElements(context)),
-      );
-    }
-
-    return SizedBox(width: 0.0);
-  }
-
-  List<Breadcrumb> _breadcrumbElements(BuildContext context) {
-    return _ancestors
-        .map(
-          (ancestor) => Breadcrumb(
-            ancestor.name,
-            onPressed: () {
-              context.goNamed(
-                'task-detail',
-                pathParameters: {'taskId': ancestor.id.toString()},
-              );
-            },
-          ),
-        )
-        .toList();
+    final leftSpace =
+        _expandSpacerWidth +
+        style.checkboxXOffset +
+        // The following value is based on containerSize calculation
+        // on DCheckbox
+        (_checkBoxSize * dCbDefaultContainerSize / dCbDefaultSize) -
+        12.0;
+    return Container(
+      margin: EdgeInsets.fromLTRB(leftSpace, 8.0, 0.0, 0.0),
+      child: TaskBreadcrumbs(diligent: diligent, task: task),
+    );
   }
 
   double get _levelSpace =>
@@ -271,19 +230,19 @@ class _TaskItemState extends State<TaskItem> {
     );
   }
 
-  RevealOnHover _trailer(BuildContext context) {
+  RevealOnHover _trailer() {
     return RevealOnHover(
       child: Transform.translate(
         offset: Offset(0, style.trailSpacing),
         child: TaskMenu(
           onClose: focusNode.requestFocus,
-          menuChildren: _menuItems(context),
+          menuChildren: _menuItems(),
         ),
       ),
     );
   }
 
-  List<Widget> _menuItems(BuildContext context) {
+  List<Widget> _menuItems() {
     return [
       menuItems.edit(() => widget.onRequestTask(task)),
       menuItems.add(() => widget.onRequestTask(diligent.newTask(parent: task))),
@@ -294,33 +253,22 @@ class _TaskItemState extends State<TaskItem> {
   List<Widget> _persistedTaskMenuItems() {
     return [
       menuItems.delete(() {
-        onCommand(
-          DeleteTaskCommand(task: task as PersistedTask, at: clock.now()),
-        );
+        _commands.delete(task as PersistedTask);
       }),
       (focused
-          ? menuItems.unfocus(
-              () => onCommand(UnfocusTaskCommand(task: task, at: clock.now())),
-            )
-          : menuItems.focus(
-              () => onCommand(FocusTaskCommand(task: task, at: clock.now())),
-            )),
+          ? menuItems.unfocus(() => _commands.unfocus(task))
+          : menuItems.focus(() => _commands.focus(task))),
     ];
   }
 
   double get _checkBoxSize => style.checkboxScale * 24.0;
 
   Widget _checkbox() {
-    return RevealOnHover(
-      child: Transform.translate(
-        offset: Offset(style.checkboxXOffset, 0),
-        child: DCheckbox(
-          key: keys.taskItemCheckbox,
-          value: task.done,
-          size: _checkBoxSize,
-          onChanged: _handleCheckToggle,
-        ),
-      ),
+    return TaskCheckbox(
+      style: style,
+      task: task,
+      checkBoxSize: _checkBoxSize,
+      onChanged: _handleCheckToggle,
     );
   }
 
@@ -331,36 +279,26 @@ class _TaskItemState extends State<TaskItem> {
     );
   }
 
-  Widget? _taskDetails() {
-    final details = task.details;
-
-    if (details is String) {
-      return Text(
-        details,
-        key: keys.taskItemDetails,
-        style: TextStyle(fontSize: 14, color: colors.grayText),
-      );
+  Widget? _taskDetails(String? details) {
+    if (details == null) {
+      return null;
     }
-
-    return null;
+    return Text(
+      details,
+      key: keys.taskItemDetails,
+      style: TextStyle(fontSize: 14, color: colors.grayText),
+    );
   }
 
-  bool get hasChildrenAssigned => widget.childrenCount != null;
-  bool get showExpandButton =>
-      (widget.childrenCount ?? 0) > 0 && widget.onToggleExpandTask != null;
-
-  double get _expandSpacerWidth => hasChildrenAssigned ? 40.0 : 0;
+  double get _expandSpacerWidth => widget.childrenCount != null ? 40.0 : 0;
 
   Widget _expandTaskButton() {
+    final toggler = widget.onToggleExpandTask;
+    final showExpandButton = (widget.childrenCount ?? 0) > 0 && toggler != null;
     if (showExpandButton) {
-      return RevealOnHover(
-        child: IconButton(
-          key: keys.taskExpandButton,
-          icon: Icon(task.expanded ? Icons.expand_less : Icons.expand_more),
-          onPressed: () {
-            widget.onToggleExpandTask!(task);
-          },
-        ),
+      return TaskExpandButton(
+        task: task,
+        onToggleExpandTask: widget.onToggleExpandTask!,
       );
     }
 

@@ -20,6 +20,7 @@ import '../../../models/commands/commands.dart';
 import '../../../services/diligent/tasks/task_list.dart';
 import '../../../utils/types.dart';
 import '../tasks/task_item.dart';
+import '../tasks/task_item_style.dart';
 import 'keys.dart' as keys;
 
 @immutable

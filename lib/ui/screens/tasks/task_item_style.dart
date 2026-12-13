@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License along with
 // this program. If not, see <https://www.gnu.org/licenses/>.
 
-part of 'task_item.dart';
+import 'package:flutter/widgets.dart';
 
 @immutable
 class TaskItemStyle {

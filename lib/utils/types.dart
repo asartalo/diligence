@@ -14,10 +14,8 @@
 // You should have received a copy of the GNU General Public License along with
 // this program. If not, see <https://www.gnu.org/licenses/>.
 
-import '../models/commands/command.dart';
 import '../services/diligent/tasks/task.dart';
 
 typedef VoidCallback = void Function();
 typedef TaskCallback = void Function(Task task);
 typedef TaskIndexCallback = void Function(Task task, int index);
-typedef TaskCommandCallback = void Function(Command command);
