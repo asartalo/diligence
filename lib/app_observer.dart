@@ -29,7 +29,7 @@ class _AppObserverState extends State<AppObserver> with WidgetsBindingObserver {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext _) {
     return widget.child;
   }
 
