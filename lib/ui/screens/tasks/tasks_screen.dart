@@ -86,7 +86,6 @@ class _TasksScreenState extends State<TasksScreen> {
     if (localRoot == null) {
       throw Exception('Root task not found');
     }
-    print(localRoot.name);
     final tasks = await diligent.expandedDescendantsTree(localRoot);
     updateTasks(tasks, root: localRoot);
   }

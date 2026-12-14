@@ -25,11 +25,11 @@ class JobQueue {
   final Logger logger;
 
   JobQueue._internal({
-    required bool isTest,
+    required this._isTest,
     required this.db,
     required this.logger,
     required this.clock,
-  }) : _isTest = isTest;
+  });
 
   factory JobQueue({
     required SqliteDatabase db,

@@ -29,10 +29,10 @@ class JobQueueWriter {
   final Logger logger;
 
   JobQueueWriter({
-    required SqliteWriteContext tx,
+    required this._tx,
     required this.reader,
     required this.logger,
-  }) : _tx = tx {
+  }) {
     if (!identical(_tx, reader.tx)) {
       throw ArgumentError('reader.tx should be the same instance as _tx');
     }

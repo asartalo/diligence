@@ -62,12 +62,7 @@ class TasksDbWriter {
   // should no longer be used.
   bool get transactionDone => _tx.closed;
 
-  TasksDbWriter({
-    required this.clock,
-    required SqliteWriteContext tx,
-    required TasksDbReader view,
-  }) : _tx = tx,
-       _view = view;
+  TasksDbWriter({required this.clock, required this._tx, required this._view});
 
   static NewTask newTask({
     int id = 0,

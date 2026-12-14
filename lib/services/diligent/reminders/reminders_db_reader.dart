@@ -29,8 +29,7 @@ class RemindersDbReader {
 
   final SqliteReadContext _tx;
 
-  RemindersDbReader({required this.clock, required SqliteReadContext tx})
-    : _tx = tx;
+  RemindersDbReader({required this.clock, required this._tx});
 
   Future<ReminderList> getRemindersForTask(Task task) async {
     return getRemindersForTaskIds([task.id]);

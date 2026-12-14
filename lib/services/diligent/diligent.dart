@@ -35,11 +35,10 @@ class Diligent {
   final SqliteBackend _backend;
 
   Diligent({
-    required bool isTest,
+    required this._isTest,
     required this.clock,
-    required SqliteBackend backend,
-  }) : _isTest = isTest,
-       _backend = backend;
+    required this._backend,
+  });
 
   Future<void> setUp() => _backend.setUp();
 

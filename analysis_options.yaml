@@ -14,6 +14,7 @@ analyzer:
     always_use_package_imports: ignore
     require_trailing_commas: ignore
   exclude:
+    - lib/oss_licenses.dart # generated file
     - build/**
     - android/**
     - ios/**

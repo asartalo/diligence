@@ -11,8 +11,9 @@ import 'notice_row_data.dart';
 typedef NoticeList = List<Notice>;
 typedef NoticesStream = Stream<NoticeList>;
 
-typedef NoticeFactoryFunc<T extends Notice> =
-    Future<T> Function(NoticeRowData row);
+typedef NoticeFactoryFunc<T extends Notice> = Future<T> Function(
+  NoticeRowData row,
+);
 
 Future<GenericNotice> genericNoticeFactoryFunc(NoticeRowData data) async {
   return GenericNotice(
@@ -32,11 +33,11 @@ class NoticeQueue {
   late NoticesStream stream = Stream<NoticeList>.multi(_prepareController);
 
   NoticeQueue({
-    required bool isTest,
+    required this._isTest,
     required this.db,
     required this.clock,
     required this.noticeFactoryFunc,
-  }) : _isTest = isTest;
+  });
 
   void _prepareController(MultiStreamController<NoticeList> controller) {
     _streamController = controller;

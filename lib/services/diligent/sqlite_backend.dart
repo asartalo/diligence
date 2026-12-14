@@ -38,19 +38,14 @@ class SqliteBackend {
   final Clock clock;
 
   SqliteBackend({
-    required SqliteDatabase db,
-    required WriteTxScopeFn writeTxFn,
-    required ReadTxScopeFn readTxFn,
-    required TasksDbReader tasksReader,
-    required FocusQueueManager focusQueueManager,
-    required RemindersDbReader remindersReader,
+    required this._db,
+    required this._writeTxFn,
+    required this._readTxFn,
+    required this._tasksReader,
+    required this._focusQueueManager,
+    required this._remindersReader,
     required this.clock,
-  }) : _db = db,
-       _writeTxFn = writeTxFn,
-       _readTxFn = readTxFn,
-       _tasksReader = tasksReader,
-       _focusQueueManager = focusQueueManager,
-       _remindersReader = remindersReader;
+  });
 
   Future<T> writeScoped<T>(WriteScopedFn<T> fn) {
     return _db.writeTransaction((tx) => fn(_writeTxFn(tx)));

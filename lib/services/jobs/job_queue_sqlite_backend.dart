@@ -24,12 +24,10 @@ class JobQueueSqliteBackend {
   final ReadTxScopeFn _readTxFn;
 
   JobQueueSqliteBackend({
-    required SqliteDatabase db,
-    required WriteTxScopeFn writeTxFn,
-    required ReadTxScopeFn readTxFn,
-  }) : _db = db,
-       _writeTxFn = writeTxFn,
-       _readTxFn = readTxFn;
+    required this._db,
+    required this._writeTxFn,
+    required this._readTxFn,
+  });
 
   Future<T> writeScoped<T>(WriteScopedFn<T> fn) {
     return _db.writeTransaction((tx) => fn(_writeTxFn(tx)));
