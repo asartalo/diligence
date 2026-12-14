@@ -14,8 +14,9 @@
 // You should have received a copy of the GNU General Public License along with
 // this program. If not, see <https://www.gnu.org/licenses/>.
 
-import 'package:flutter/widgets.dart';
+import 'package:collection/collection.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../services/diligent/diligent.dart';
 import '../../../services/diligent/tasks/task.dart';
@@ -44,7 +45,7 @@ class _TaskBreadcrumbsState extends State<TaskBreadcrumbs> {
   Future<void> _getAncestors() async {
     final ancestors = await widget.diligent.ancestors(widget.task);
     setState(() {
-      _ancestors = ancestors.sublist(1); // Do not include Root task
+      _ancestors = ancestors;
     });
   }
 
@@ -55,17 +56,28 @@ class _TaskBreadcrumbsState extends State<TaskBreadcrumbs> {
 
   List<Breadcrumb> _breadcrumbElements(BuildContext context) {
     return _ancestors
-        .map(
-          (ancestor) => Breadcrumb(
-            ancestor.name,
-            onPressed: () {
-              context.goNamed(
-                'task-detail',
-                pathParameters: {'taskId': ancestor.id.toString()},
-              );
-            },
-          ),
+        .mapIndexed(
+          (i, ancestor) => i == 0
+              ? _rootCrumb()
+              : Breadcrumb(
+                  Text(ancestor.name),
+                  onPressed: () {
+                    context.goNamed(
+                      'task-detail',
+                      pathParameters: {'taskId': ancestor.id.toString()},
+                    );
+                  },
+                ),
         )
         .toList();
+  }
+
+  Breadcrumb _rootCrumb() {
+    return Breadcrumb(
+      Text("All Tasks"),
+      onPressed: () {
+        context.goNamed('tasks');
+      },
+    );
   }
 }

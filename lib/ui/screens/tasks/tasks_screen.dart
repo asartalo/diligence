@@ -29,6 +29,7 @@ import '../../components/common_screen.dart';
 import 'keys.dart' as keys;
 import 'task_dialog.dart';
 import 'task_item.dart';
+import 'task_item_style.dart';
 import 'task_tree.dart';
 
 class TasksScreen extends StatefulWidget {
@@ -54,7 +55,7 @@ class TasksScreen extends StatefulWidget {
 
 class _TasksScreenState extends State<TasksScreen> {
   late TaskNodeList _taskNodes;
-  late Task _root;
+  Task? _localRoot;
 
   Diligent get diligent => widget.diligent;
   Clock get clock => widget.clock;
@@ -80,29 +81,31 @@ class _TasksScreenState extends State<TasksScreen> {
   }
 
   Future<void> populateTasks() async {
-    final root = await diligent.findTask(widget.rootId ?? 1);
+    final localRoot = await diligent.findTask(widget.rootId ?? 1);
     // TODO: Find a way to guarantee root task is always present.
-    if (root == null) {
+    if (localRoot == null) {
       throw Exception('Root task not found');
     }
-    final tasks = await diligent.expandedDescendantsTree(root);
-    updateTasks(tasks, root: root);
+    print(localRoot.name);
+    final tasks = await diligent.expandedDescendantsTree(localRoot);
+    updateTasks(tasks, root: localRoot);
   }
 
   void updateTasks(TaskNodeList taskNodes, {Task? root}) {
     setState(() {
       _taskNodes = taskNodes;
       if (root != null) {
-        _root = root;
+        _localRoot = root;
       }
     });
   }
 
   Future<void> updateTaskTree({Task? root}) async {
-    updateTasks(
-      await diligent.expandedDescendantsTree(root ?? _root),
-      root: root,
-    );
+    final theRoot = root ?? _localRoot;
+    if (theRoot == null) {
+      return;
+    }
+    updateTasks(await diligent.expandedDescendantsTree(theRoot), root: root);
   }
 
   @override
@@ -117,21 +120,69 @@ class _TasksScreenState extends State<TasksScreen> {
         tooltip: 'Add Task',
         child: const Icon(Icons.add),
       ),
-      child: TaskTree(
-        taskItemBuilder: taskItemBuilder,
-        taskNodes: _taskNodes,
-        onUpdateTask: _handleUpdateTask,
-        onReorder: _handleReorder,
-        onRequestTask: _handleRequestTask,
-        onToggleExpandTask: _handleToggleExpandTask,
-        onCommand: (command, _) => _handleCommand(command),
+      child: Column(
+        children: [
+          ?_localRootItem(context),
+          Expanded(
+            child: TaskTree(
+              taskItemBuilder: taskItemBuilder,
+              taskNodes: _taskNodes,
+              onUpdateTask: _handleUpdateTask,
+              onReorder: _handleReorder,
+              onRequestTask: _handleRequestTask,
+              onToggleExpandTask: _handleToggleExpandTask,
+              onCommand: (command, _) => _handleCommand(command),
+            ),
+          ),
+        ],
       ),
     );
   }
 
+  Widget? _localRootItem(BuildContext context) {
+    final localRoot = _localRoot;
+    if (localRoot == null) {
+      return null;
+    }
+
+    if (localRoot.id != 1) {
+      final theme = Theme.of(context);
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          taskItemBuilder(
+            task: localRoot,
+            onCommand: (command) {
+              _handleCommand(command);
+            },
+            onRequestTask: (task) {
+              _handleRequestTask(task, 0);
+            },
+            onUpdateTask: (task) {
+              _handleUpdateRootTask(task);
+            },
+            showAncestry: true,
+            style: focus1stTaskItemStyle,
+          ),
+          Divider(color: theme.disabledColor),
+        ],
+      );
+    }
+
+    return null;
+  }
+
+  Future<void> _handleUpdateRootTask(Task task) async {
+    setState(() {
+      _localRoot = task;
+    });
+    await diligent.updateTask(task);
+    await updateTaskTree();
+  }
+
   Future<void> _handleAddTaskFloatingButtonPressed() async {
     final pack = TaskPack(
-      diligent.newTask(parent: _root),
+      diligent.newTask(parent: _localRoot),
       reminders: ReminderList([]),
     );
     final command = await TaskDialog.open(context, pack: pack, clock: clock);

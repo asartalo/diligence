@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU General Public License along with
 // this program. If not, see <https://www.gnu.org/licenses/>.
 
+import 'package:material_ui/material_ui.dart';
+
 import '../screen_scope.dart';
 import 'tasks_screen.dart';
 
@@ -23,6 +25,10 @@ class TasksScreenScope extends ScreenScope {
   TasksScreenScope({required super.parent, this.rootId});
 
   TasksScreen get screen => TasksScreen(
+    // Key helps with go_router behavior because sometimes it would cache screens
+    // if different routes is instantiated from the the same Widget class.
+    key: Key("task-screen-${rootId ?? 1}"),
+
     diligent: diligent,
     clock: clock,
     commonScreen: commonScreenBuilder,
